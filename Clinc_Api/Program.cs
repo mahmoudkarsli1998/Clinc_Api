@@ -1,9 +1,15 @@
 
+using Clinc_Api.Contexts;
+using Clinc_Api.Extensions;
+using Clinc_Api.Repositories.Classes;
+using Clinc_Api.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace Clinc_Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -16,8 +22,17 @@ namespace Clinc_Api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddDbContext<ClinicDbContext>(options => 
+            { 
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
             var app = builder.Build();
 
+
+             await app.MigrateAndSeedDataAsync();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
