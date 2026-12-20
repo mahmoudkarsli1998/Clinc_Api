@@ -1,8 +1,11 @@
-
+﻿
 using Clinc_Api.Contexts;
 using Clinc_Api.Extensions;
+using Clinc_Api.Profiles;
 using Clinc_Api.Repositories.Classes;
 using Clinc_Api.Repositories.Interfaces;
+using Clinc_Api.Services.Classes;
+using Clinc_Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinc_Api
@@ -29,6 +32,9 @@ namespace Clinc_Api
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
+//            builder.Services.AddAutoMapper(cfg => { }, typeof(Program).Assembly);
+            builder.Services.AddScoped<IClinicService, ClinicService>();
+            builder.Services.AddAutoMapper(config => config.AddProfile<MappingProfile>());
             var app = builder.Build();
 
 
