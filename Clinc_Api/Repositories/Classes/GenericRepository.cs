@@ -2,6 +2,7 @@
 using Clinc_Api.Entities;
 using Clinc_Api.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace Clinc_Api.Repositories.Classes
 {
@@ -25,6 +26,11 @@ namespace Clinc_Api.Repositories.Classes
             return await _dbSet.FindAsync([id], ct);
         }
         
+        public async Task<bool> ExistsAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
+        {
+            return await _dbSet.AnyAsync(predicate, ct);
+        }
+
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
         {
             _dbSet.Add(entity);

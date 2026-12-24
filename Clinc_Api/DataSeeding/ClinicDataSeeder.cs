@@ -10,6 +10,12 @@ namespace Clinc_Api.DataSeeding
     {
         public static async Task SeedAsync(ClinicDbContext dbContext , string filesPath , ILogger logger , CancellationToken ct = default)
         {
+            await SeedClinicsAsync(dbContext, filesPath, logger, ct);
+            await SeedDoctorsAsync(dbContext, filesPath, logger, ct);
+        }
+
+        private static async Task SeedClinicsAsync(ClinicDbContext dbContext, string filesPath, ILogger logger, CancellationToken ct)
+        {
             if (await dbContext.Clinics.AnyAsync(ct))
             {
                 logger.LogInformation("Clinics table already has data. Skipping seed.");
@@ -22,6 +28,22 @@ namespace Clinc_Api.DataSeeding
             dbContext.Clinics.AddRange(clinics);
             var saved = await dbContext.SaveChangesAsync(ct);
             logger.LogInformation("Seeded clinics. Rows saved: {Saved}.", saved);
+        }
+
+        private static async Task SeedDoctorsAsync(ClinicDbContext dbContext, string filesPath, ILogger logger, CancellationToken ct)
+        {
+            if (await dbContext.Doctors.AnyAsync(ct))
+            {
+                logger.LogInformation("Doctors table already has data. Skipping seed.");
+                return;
+            }
+
+            var doctors = LoadFromJson<Doctor>(filesPath, "doctors.json");
+            logger.LogInformation("Loaded {Count} doctors from doctors.json.", doctors.Count);
+
+            dbContext.Doctors.AddRange(doctors);
+            var saved = await dbContext.SaveChangesAsync(ct);
+            logger.LogInformation("Seeded doctors. Rows saved: {Saved}.", saved);
         }
 
         private static List<T> LoadFromJson<T>(string folder, string fileName)

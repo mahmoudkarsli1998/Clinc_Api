@@ -18,5 +18,6 @@ namespace Clinc_Api.Contexts
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         }
         public DbSet<Clinic> Clinics { get; set; } = default!;
+        public DbSet<Doctor> Doctors { get; set; } = default!;
     }
 }
